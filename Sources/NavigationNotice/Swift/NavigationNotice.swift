@@ -285,7 +285,12 @@ open class NavigationNotice {
             showingNotice = notice
 
             // NavigationNoticeを新たに生成したUIWindowに追加する形で表示すると、makeKeyAndVisibleのタイミングで画面がチラつくためtargetViewのWindowを使う
-            notice.noticeViewController.targerWindow?.addSubview(notice.noticeViewController.view)
+            if let window = notice.noticeViewController.targerWindow, let noticeView = notice.noticeViewController.view {
+                // 画面(UIScreen)の大きさで作られたViewを、表示先のWindowの大きさに合わせ、回転などでWindowの大きさが変わっても追従させる
+                noticeView.frame = window.bounds
+                noticeView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                window.addSubview(noticeView)
+            }
 
             if let view = notice.noticeViewController.targetView {
                 notice.noticeViewController.showOn(view)
